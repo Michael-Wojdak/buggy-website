@@ -3,51 +3,33 @@ layout: layout.html
 title: Search
 ---
 
+<!-- Custom Combobox (https://www.w3.org/WAI/ARIA/apg/patterns/combobox/examples/combobox-select-only/#rps_label) -->
+<link rel="stylesheet" href="/css/select-only.css">
+
 {% from "src/_includes/macros.njk" import bugCard %}
 
 <h1 class="changa-one-regular">Search the Bug Catalog</h1>
 
-<!-- <label for="category">Category</label> -->
-<select id="category">
-  <option value="">All</option>
-  <!-- <option value="Blattodea">Cockroaches and Termites (Blattodea)</option> -->
-  <option value="Coleoptera">Beetles (Coleoptera)</option>
-  <option value="Dermaptera">Earwigs (Dermaptera)</option>
-  <option value="Diptera">Flies (Diptera)</option>
-  <option value="Embioptera">Webspinners (Embioptera)</option>
-  <option value="Ephemeroptera">Mayflies (Ephemeroptera)</option>
-  <option value="Hemiptera">True Bugs (Hemiptera)</option>
-  <option value="Hymenoptera">Bees, Wasps & Ants (Hymenoptera)</option>
-  <option value="Lepidoptera">Butterflies and Moths (Lepidoptera)</option>
-  <option value="Mantodea">Praying Mantids (Mantodea)</option>
-  <option value="Mecoptera">Scorpionflies, Hangingflies & Allies (Mecoptera)</option>
-  <option value="Megaloptera">Alderflies, Dobsonflies & Fishflies (Megaloptera)</option>
-  <option value="Neuroptera">Antlions, Lacewings & Mantidflies (Neuroptera)</option>
-  <option value="Odonata">Dragonflies and Damselflies (Odonata)</option>
-  <option value="Orthoptera">Grasshoppers, Crickets & Katydids (Orthoptera)</option>
-  <option value="Phasmatodea">Stick and Leaf Insects (Phasmatodea)</option>
-  <option value="Plecoptera">Stoneflies (Plecoptera)</option>
-  <option value="Psocodea">Barklice, Booklice & Parasitic Lice (Psocodea)</option>
-  <option value="Trichoptera">Caddisflies (Trichoptera)</option>
-  <option value="Zygentoma">Silverfish and Firebrats (Zygentoma)</option>
-  <option value="Araneae">Spiders (Araneae)</option>
-  <option value="Chilopoda">Centipedes (Chilopoda)</option>
-  <option value="Diplopoda">Millipedes (Diplopoda)</option>
-
-  {# 
-    Adds an option for every order in the data
-    Might as well just use a manual list since I need to write common names anyway
-  {% set known_orders = [] %}
-  {% for entry in entries %}
-    {% if entry.order and entry.order not in known_orders %}
-      {% set known_orders = (known_orders.push(entry.order), known_orders) %}
-      <option value="{{ entry.order }}">
-        {{ entry.order }}
-      </option>
-    {% endif %}
-  {% endfor %}
-  #}
-</select>
+<div id="category-combobox" class="combo js-select">
+  <div id="combo1-label" class="combo-label">
+    <!-- Category -->
+  </div>
+  <div aria-controls="listbox1"
+       aria-expanded="false"
+       aria-haspopup="listbox"
+       aria-labelledby="combo1-label"
+       id="combo1"
+       data-value=""
+       class="combo-input"
+       role="combobox"
+       tabindex="0"></div>
+  <div class="combo-menu"
+       role="listbox"
+       id="listbox1"
+       aria-labelledby="combo1-label"
+       tabindex="-1">
+  </div>
+</div>
 
 <!-- <label for="search">Search entries</label> -->
 <input
@@ -84,9 +66,53 @@ title: Search
   {% endfor %}
 </div>
 
+<!-- Custom combobox (https://www.w3.org/WAI/ARIA/apg/patterns/combobox/examples/combobox-select-only/#rps_label) -->
+<script src="/js/select-only.js"></script>
+
 <script>
+  // List of bug categories used to populate the category dropdown.
+  const categoryOptionsDict = {
+    "All": "",
+    // "Cockroaches and Termites (Blattodea)": "Blattodea",
+    "Beetles (Coleoptera)": "Coleoptera",
+    "Earwigs (Dermaptera)": "Dermaptera",
+    "Flies (Diptera)": "Diptera",
+    "Webspinners (Embioptera)": "Embioptera",
+    "Mayflies (Ephemeroptera)": "Ephemeroptera",
+    "True Bugs (Hemiptera)": "Hemiptera",
+    "Bees, Wasps & Ants (Hymenoptera)": "Hymenoptera",
+    "Butterflies and Moths (Lepidoptera)": "Lepidoptera",
+    "Praying Mantids (Mantodea)": "Mantodea",
+    "Scorpionflies, Hangingflies & Allies (Mecoptera)": "Mecoptera",
+    "Alderflies, Dobsonflies & Fishflies (Megaloptera)": "Megaloptera",
+    "Antlions, Lacewings & Mantidflies (Neuroptera)": "Neuroptera",
+    "Dragonflies and Damselflies (Odonata)": "Odonata",
+    "Grasshoppers, Crickets & Katydids (Orthoptera)": "Orthoptera",
+    "Stick and Leaf Insects (Phasmatodea)": "Phasmatodea",
+    "Stoneflies (Plecoptera)": "Plecoptera",
+    "Barklice, Booklice & Parasitic Lice (Psocodea)": "Psocodea",
+    "Caddisflies (Trichoptera)": "Trichoptera",
+    "Silverfish and Firebrats (Zygentoma)": "Zygentoma",
+    "Spiders (Araneae)": "Araneae",
+    "Centipedes (Chilopoda)": "Chilopoda",
+    "Millipedes (Diplopoda)": "Diplopoda",
+  };
+
+
+  (function() {
+    const selectEls = document.querySelectorAll('.js-select');
+
+    // Setup category combobox (see select-only.js for combobox logic)
+    selectEls.forEach((el) => {
+      const select = new Select(el, Object.keys(categoryOptionsDict));
+      selectInstances.set(select.idBase, select);
+    });
+  })();
+  
+
+
   const search = document.querySelector("#search");
-  const category = document.querySelector("#category");
+  const categoryCombobox = document.querySelector("#combo1");
   const sort = document.querySelector("#sort");
   const sortOrder = document.querySelector("#sort-order");
   const cards = [...document.querySelectorAll(".search-result-card")];
@@ -110,7 +136,7 @@ title: Search
 
   function filterEntries() {
     const query = search.value.trim().toLowerCase();
-    const selectedCategory = category.value;
+    const selectedCategory = categoryOptionsDict[categoryCombobox.dataset.value] ?? "";
     const sortingCriteria = sort.value;
     const sortingOrder = sortOrder.value == "Ascending";
     let visible = 0;
@@ -165,8 +191,26 @@ title: Search
     count.textContent = `${visible} entries found`;
   }
 
+
+  // Custom input fields don't fire "change" events, so watch their data values directly
+  const observer = new MutationObserver((mutations) => {
+    for (const mutation of mutations) {
+      if (mutation.type === 'attributes' && mutation.attributeName === 'data-value') {
+        const newValue = categoryCombobox.dataset.value;
+        console.log('Data value changed to:', newValue);
+        filterEntries();
+      }
+    }
+  });
+
+  // Start observing only attribute changes on the div
+  observer.observe(categoryCombobox, {
+    attributes: true,
+    attributeFilter: ['data-value'] // Optional: limits triggers to this specific attribute
+  });
+
+  // TODO: replace these as well
   search.addEventListener("input", filterEntries);
-  category.addEventListener("change", filterEntries);
   sort.addEventListener("change", filterEntries);
   sortOrder.addEventListener("change", filterEntries);
   filterEntries();
