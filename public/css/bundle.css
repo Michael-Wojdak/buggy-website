@@ -224,6 +224,14 @@ input, select {
   accent-color: var(--accent-color); */
 }
 
+.search-control-row {
+  display: flex;
+  flex-wrap: wrap;
+  row-gap: 20px;
+  gap: 1rem;
+  max-width: 100%;
+  align-items: center;
+}
 
 /* Hide native checkbox */
 .custom-checkbox input[type="checkbox"] {

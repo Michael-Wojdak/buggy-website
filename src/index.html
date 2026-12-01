@@ -10,55 +10,88 @@ title: Search
 
 <h1 class="changa-one-regular">Search the Bug Catalog</h1>
 
-<div id="category-combobox" class="combo js-select">
-  <div id="combo1-label" class="combo-label">
-    <!-- Category -->
+<div class="search-control-row">
+  <!-- Setting flex width on each combobox individually based on the length of their options (or shrink to screen width minus margins) -->
+  <div id="category-combobox" class="combo js-select" style="flex: 0 1 min(400px, 100vw - 20px)">
+    <div id="combo1-label" class="combo-label">
+      <!-- Category -->
+    </div>
+    <div aria-controls="listbox1"
+         aria-expanded="false"
+         aria-haspopup="listbox"
+         aria-labelledby="combo1-label"
+         id="combo1"
+         data-value=""
+         class="combo-input"
+         role="combobox"
+         tabindex="0"></div>
+    <div class="combo-menu"
+         role="listbox"
+         id="listbox1"
+         aria-labelledby="combo1-label"
+         tabindex="-1">
+    </div>
   </div>
-  <div aria-controls="listbox1"
-       aria-expanded="false"
-       aria-haspopup="listbox"
-       aria-labelledby="combo1-label"
-       id="combo1"
-       data-value=""
-       class="combo-input"
-       role="combobox"
-       tabindex="0"></div>
-  <div class="combo-menu"
-       role="listbox"
-       id="listbox1"
-       aria-labelledby="combo1-label"
-       tabindex="-1">
+  
+  <div class="search-control-row" style="flex-wrap: nowrap; flex-grow: 1;">
+    <label style="margin-right: -0.6rem; white-space: nowrap;">Sorted By</label>
+    <div id="sort-combobox" class="combo js-select" style="flex: 0 1 min(120px, 100vw - 20px)">
+      <div id="combo2-label" class="combo-label">
+        <!-- Sorted By -->
+      </div>
+      <div aria-controls="listbox2"
+            aria-expanded="false"
+            aria-haspopup="listbox"
+            aria-labelledby="combo2-label"
+            id="combo2"
+            data-value=""
+            class="combo-input"
+            role="combobox"
+            tabindex="0"></div>
+      <div class="combo-menu"
+            role="listbox"
+            id="listbox2"
+            aria-labelledby="combo2-label"
+            tabindex="-1">
+      </div>
+    </div>
+    
+    <p style="display: inline; margin: 0 -0.75rem;">:</p>
+
+    <div id="sort-order-combobox" class="combo js-select" style="flex: 0 1 min(100px, 100vw - 20px)">
+      <div id="combo3-label" class="combo-label">
+        <!-- Sort Order -->
+      </div>
+      <div aria-controls="listbox3"
+            aria-expanded="false"
+            aria-haspopup="listbox"
+            aria-labelledby="combo3-label"
+            id="combo3"
+            data-value=""
+            class="combo-input"
+            role="combobox"
+            tabindex="0"></div>
+      <div class="combo-menu"
+            role="listbox"
+            id="listbox3"
+            aria-labelledby="combo3-label"
+            tabindex="-1">
+      </div>
+    </div>
   </div>
 </div>
 
-<!-- <label for="search">Search entries</label> -->
-<input
-  id="search"
-  type="search"
-  placeholder="Search..."
->
+<div style="display: flex;">
+  <p id="count" aria-live="polite"></p>
 
-<label for="sort">Sorted By</label>
-<select id="sort" style="margin-left: auto;"">
-  <option value="">N/A</option>
-  <option value="Date">Date</option>
-  <option value="Name">Name</option>
-  <option value="Group">By Group</option>
-</select>
-
-<p style="display: inline;">:</p>
-
-<select id="sort-order" style="margin-left: auto;"">
-  <option value="Ascending">Asc</option>
-  <option value="Descending">Desc</option>
-</select>
-
-<!-- <label class="custom-checkbox">
-  <input type="checkbox" id="sort-order" name="Ascending" checked=true>
-  <span class="checkbox-icon"></span>
-</label> -->
-
-<p id="count" aria-live="polite"></p>
+  <!-- <label for="search">Search entries</label> -->
+  <input
+    id="search"
+    type="search"
+    placeholder="Search..."
+    style="margin: 16 0; margin-left: auto;"
+  >
+</div>
 
 <div class="search-results-grid" id="results">
   {% for entry in entries %}
@@ -100,21 +133,29 @@ title: Search
 
 
   (function() {
-    const selectEls = document.querySelectorAll('.js-select');
+    // Setup comboboxes (see select-only.js for combobox logic)
+    const categoryCombobox = document.querySelector('#category-combobox');
+    
+    const categorySelect = new Select(categoryCombobox, Object.keys(categoryOptionsDict));
+    selectInstances.set(categorySelect.idBase, categorySelect);
 
-    // Setup category combobox (see select-only.js for combobox logic)
-    selectEls.forEach((el) => {
-      const select = new Select(el, Object.keys(categoryOptionsDict));
-      selectInstances.set(select.idBase, select);
-    });
+    const sortCombobox = document.querySelector('#sort-combobox');
+    
+    const sortSelect = new Select(sortCombobox, ["N/A", "Date", "Name", "Group"]);
+    selectInstances.set(sortSelect.idBase, sortSelect);
+
+    const sortOrderCombobox = document.querySelector('#sort-order-combobox');
+    
+    const sortOrderSelect = new Select(sortOrderCombobox, ["Asc", "Desc"]);
+    selectInstances.set(sortOrderSelect.idBase, sortOrderSelect);
   })();
   
 
 
   const search = document.querySelector("#search");
   const categoryCombobox = document.querySelector("#combo1");
-  const sort = document.querySelector("#sort");
-  const sortOrder = document.querySelector("#sort-order");
+  const sortCombobox = document.querySelector("#combo2");
+  const sortOrderCombobox = document.querySelector("#combo3");
   const cards = [...document.querySelectorAll(".search-result-card")];
   const count = document.querySelector("#count");
   const container = cards[0]?.parentElement;
@@ -137,8 +178,8 @@ title: Search
   function filterEntries() {
     const query = search.value.trim().toLowerCase();
     const selectedCategory = categoryOptionsDict[categoryCombobox.dataset.value] ?? "";
-    const sortingCriteria = sort.value;
-    const sortingOrder = sortOrder.value == "Ascending";
+    const sortingCriteria = sortCombobox.dataset.value ?? "";
+    const sortingOrder = sortOrderCombobox.dataset.value == "Asc";
     let visible = 0;
 
     const sortedCards = [...cards].sort((a, b) => {
@@ -196,22 +237,20 @@ title: Search
   const observer = new MutationObserver((mutations) => {
     for (const mutation of mutations) {
       if (mutation.type === 'attributes' && mutation.attributeName === 'data-value') {
-        const newValue = categoryCombobox.dataset.value;
-        console.log('Data value changed to:', newValue);
+        // console.log('Data value changed to:', mutation.target.dataset.value);
         filterEntries();
       }
     }
   });
 
-  // Start observing only attribute changes on the div
-  observer.observe(categoryCombobox, {
-    attributes: true,
+  const observerConfig = {
+    attributes: true, // Observe attribute changes
     attributeFilter: ['data-value'] // Optional: limits triggers to this specific attribute
-  });
+  }
+  observer.observe(categoryCombobox, observerConfig);
+  observer.observe(sortCombobox, observerConfig);
+  observer.observe(sortOrderCombobox, observerConfig);
 
-  // TODO: replace these as well
   search.addEventListener("input", filterEntries);
-  sort.addEventListener("change", filterEntries);
-  sortOrder.addEventListener("change", filterEntries);
   filterEntries();
 </script>
