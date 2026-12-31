@@ -104,10 +104,19 @@
       width: 100%;
       margin: 0 auto;
     }
-    /* Push options to a new line on small screens */
+    /* Push navbar options to a new line and space them out evenly on small screens */
     @media (max-width: 768px) {
       .navbar-inner {
         display: block;
+      }
+      .navbar-options {
+        justify-content: space-between;
+      }
+      .navbar-options::before {
+        content: "";
+      }
+      .navbar-options::after {
+        content: "";
       }
     }
     .navbar-options {
