@@ -37,6 +37,7 @@
   padding: 6px 28px 6px 12px;
   text-align: left;
   width: 100%;
+  color: var(--text-color); /* changed by dark mode if not set */
 }
 
 .open .combo-input {
@@ -77,6 +78,7 @@
 
 .combo-option {
   padding: 10px 12px 12px;
+  color: var(--text-color); /* changed by dark mode if not set */
 }
 
 .combo-option:hover {
