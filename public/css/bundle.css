@@ -170,6 +170,7 @@ html[data-theme="Sea and Stars"] {
 
 h1,h2,h3,h4,h5,h6,p,label {
   color: var(--text-color);
+  -webkit-text-fill-color: var(--text-color);
 }
 
 .changa-one-regular {
